@@ -118,6 +118,29 @@ async function logMessage(req, res) {
 }
 
 /**
+ * Handle the logging endpoints (`POST /api/roll`, `POST /api/log`).
+ * Shared by the production server and the Vite dev server, so logs reach the
+ * runner output whichever one the runner starts.
+ *
+ * @param {import('node:http').IncomingMessage} req
+ * @param {import('node:http').ServerResponse} res
+ * @returns {boolean} true when the request was handled.
+ */
+export function handleLogApi(req, res) {
+  if (req.method !== 'POST') return false
+  const path = (req.url ?? '').split('?')[0]
+  if (path === '/api/roll') {
+    logRoll(req, res)
+    return true
+  }
+  if (path === '/api/log') {
+    logMessage(req, res)
+    return true
+  }
+  return false
+}
+
+/**
  * Build the HTTP server that serves a Vite build output directory.
  *
  * @param {string} root Absolute path to the build output (usually `www`).
@@ -127,15 +150,7 @@ export function createDiceServer(root) {
   const rootDir = resolve(root)
 
   return createServer((req, res) => {
-    if (req.method === 'POST' && req.url === '/api/roll') {
-      logRoll(req, res)
-      return
-    }
-
-    if (req.method === 'POST' && req.url === '/api/log') {
-      logMessage(req, res)
-      return
-    }
+    if (handleLogApi(req, res)) return
 
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       sendText(res, 405, 'Method not allowed')

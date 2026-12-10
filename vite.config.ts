@@ -1,9 +1,24 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vitest/config'
+import { defineConfig, type Plugin } from 'vitest/config'
+import { handleLogApi } from './server.mjs'
+
+// Serve the logging endpoints from the dev/preview server too, so `npm run dev`
+// prints rolls and user logs to the runner output just like `npm start`.
+function logApi(): Plugin {
+  return {
+    name: 'dice-log-api',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => (handleLogApi(req, res) ? undefined : next()))
+    },
+    configurePreviewServer(server) {
+      server.middlewares.use((req, res, next) => (handleLogApi(req, res) ? undefined : next()))
+    },
+  }
+}
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), logApi()],
   build: {
     // NOT `dist`: the deployment engine strips "dist"/"build" from the source
     // tarball it packs, so a build output under those names never reaches the

@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 
 type LogLevel = 'log' | 'warn' | 'error'
-type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent'; level: LogLevel } | { kind: 'failed' }
+type Status = { kind: 'idle' } | { kind: 'sending' } | { kind: 'sent'; level: LogLevel } | { kind: 'failed'; reason: string }
 
 const LEVELS: { value: LogLevel; label: string }[] = [
   { value: 'log', label: 'Log' },
@@ -26,11 +26,11 @@ export function RunnerLogSender() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ level, message: text }),
       })
-      if (!res.ok) throw new Error(`HTTP ${res.status}`)
+      if (!res.ok) throw new Error(`server answered HTTP ${res.status}`)
       setStatus({ kind: 'sent', level })
       setMessage('')
-    } catch {
-      setStatus({ kind: 'failed' })
+    } catch (err) {
+      setStatus({ kind: 'failed', reason: err instanceof Error ? err.message : String(err) })
     }
   }
 
@@ -70,7 +70,7 @@ export function RunnerLogSender() {
         </div>
         <p className="log-sender-status" role="status" data-cmp="runner-log-sender-status">
           {status.kind === 'sent' && `Sent as ${status.level} ✓`}
-          {status.kind === 'failed' && 'Could not send — is the server running (npm start)?'}
+          {status.kind === 'failed' && `Could not send (${status.reason})`}
         </p>
       </form>
     </section>
