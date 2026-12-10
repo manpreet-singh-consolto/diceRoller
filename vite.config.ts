@@ -12,6 +12,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Force React development builds (React.act) even when the shell has NODE_ENV=production.
+    env: { NODE_ENV: 'test' },
     setupFiles: './src/setupTests.ts',
   },
 })
