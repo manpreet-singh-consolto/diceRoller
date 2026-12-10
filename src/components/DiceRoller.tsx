@@ -1,7 +1,20 @@
 import { useState } from 'react'
 
 function rollDie(): number {
-  return Math.floor(Math.random() * 6) + 1
+  const rollVal:number= Math.floor(Math.random() * 6) + 1
+  if (rollVal === 3)
+  {
+    console.warn("test warning 3")
+  }
+  else if (rollVal===4)
+  {
+    console.error("test error 4")
+  }
+  else
+  {
+     console.log(`test number ${rollVal}`)
+  }
+  return rollVal
 }
 
 export function DiceRoller() {
