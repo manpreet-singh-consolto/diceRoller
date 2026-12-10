@@ -37,3 +37,64 @@
 .dice-roller button:hover {
   background: #555;
 }
+
+.log-sender {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #ddd;
+  text-align: left;
+}
+
+.log-sender h2 {
+  font-size: 1.1rem;
+  margin: 0 0 0.75rem;
+}
+
+.log-sender form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.log-sender textarea {
+  font: inherit;
+  padding: 0.5rem;
+  border: 1px solid #bbb;
+  border-radius: 0.5rem;
+  resize: vertical;
+}
+
+.log-sender-row {
+  display: flex;
+  gap: 0.6rem;
+}
+
+.log-sender select {
+  flex: 1;
+  font: inherit;
+  padding: 0.45rem;
+  border: 1px solid #bbb;
+  border-radius: 0.5rem;
+}
+
+.log-sender button {
+  font: inherit;
+  padding: 0.45rem 1.25rem;
+  border-radius: 0.5rem;
+  border: none;
+  background: #333;
+  color: #fff;
+  cursor: pointer;
+}
+
+.log-sender button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.log-sender-status {
+  min-height: 1.2em;
+  margin: 0;
+  font-size: 0.9rem;
+  color: #555;
+}

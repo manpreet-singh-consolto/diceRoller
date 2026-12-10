@@ -58,36 +58,63 @@ function sendText(res, status, message) {
   res.end(body)
 }
 
+/** Read a small JSON request body; resolves to undefined when it is missing or invalid. */
+function readJson(req) {
+  return new Promise((resolveBody) => {
+    let body = ''
+    req.on('data', (chunk) => {
+      body += chunk
+      if (body.length > 4096) req.destroy()
+    })
+    req.on('end', () => {
+      try {
+        resolveBody(JSON.parse(body))
+      } catch {
+        resolveBody(undefined)
+      }
+    })
+    req.on('error', () => resolveBody(undefined))
+  })
+}
+
 /**
  * Print a dice roll reported by the browser to stdout/stderr, so it shows up
  * in the runner logs (browser console output never reaches the server).
  * Body: `{ "value": 1-6 }`. 3 is logged as a warning, 4 as an error.
  */
-function logRoll(req, res) {
-  let body = ''
-  req.on('data', (chunk) => {
-    body += chunk
-    if (body.length > 1024) req.destroy()
-  })
-  req.on('end', () => {
-    let value
-    try {
-      value = JSON.parse(body).value
-    } catch {
-      sendText(res, 400, 'Bad request')
-      return
-    }
-    if (!Number.isInteger(value) || value < 1 || value > 6) {
-      sendText(res, 400, 'Bad request')
-      return
-    }
-    const line = `[dice] rolled ${value}`
-    if (value === 3) console.warn(`${line} (test warning)`)
-    else if (value === 4) console.error(`${line} (test error)`)
-    else console.log(line)
-    res.writeHead(204)
-    res.end()
-  })
+async function logRoll(req, res) {
+  const value = (await readJson(req))?.value
+  if (!Number.isInteger(value) || value < 1 || value > 6) {
+    sendText(res, 400, 'Bad request')
+    return
+  }
+  const line = `[dice] rolled ${value}`
+  if (value === 3) console.warn(`${line} (test warning)`)
+  else if (value === 4) console.error(`${line} (test error)`)
+  else console.log(line)
+  res.writeHead(204)
+  res.end()
+}
+
+const LOG_LEVELS = new Set(['log', 'warn', 'error'])
+export const MAX_LOG_MESSAGE_LENGTH = 1000
+
+/**
+ * Print a user-typed message to the runner logs at the chosen level.
+ * Body: `{ "level": "log" | "warn" | "error", "message": string }`.
+ * Newlines are collapsed so one message is always one log line.
+ */
+async function logMessage(req, res) {
+  const body = await readJson(req)
+  const level = body?.level
+  const message = typeof body?.message === 'string' ? body.message.replace(/[\r\n]+/g, ' ').trim() : ''
+  if (!LOG_LEVELS.has(level) || !message || message.length > MAX_LOG_MESSAGE_LENGTH) {
+    sendText(res, 400, 'Bad request')
+    return
+  }
+  console[level](`[user-log] ${message}`)
+  res.writeHead(204)
+  res.end()
 }
 
 /**
@@ -102,6 +129,11 @@ export function createDiceServer(root) {
   return createServer((req, res) => {
     if (req.method === 'POST' && req.url === '/api/roll') {
       logRoll(req, res)
+      return
+    }
+
+    if (req.method === 'POST' && req.url === '/api/log') {
+      logMessage(req, res)
       return
     }
 

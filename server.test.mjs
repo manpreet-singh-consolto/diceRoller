@@ -76,6 +76,25 @@ describe('production static server', () => {
     expect(res.status).toBe(400)
   })
 
+  it.each(['log', 'warn', 'error'])('prints a user message at level %s', async (level) => {
+    const spy = vi.spyOn(console, level).mockImplementation(() => {})
+    const res = await fetch(`${origin}/api/log`, {
+      method: 'POST',
+      body: JSON.stringify({ level, message: 'hello\nworld' }),
+    })
+    expect(res.status).toBe(204)
+    expect(spy).toHaveBeenCalledWith('[user-log] hello world')
+    spy.mockRestore()
+  })
+
+  it('rejects an unknown level or empty message', async () => {
+    const bad = [{ level: 'debug', message: 'x' }, { level: 'log', message: '  ' }]
+    for (const body of bad) {
+      const res = await fetch(`${origin}/api/log`, { method: 'POST', body: JSON.stringify(body) })
+      expect(res.status).toBe(400)
+    }
+  })
+
   it('never serves files outside the build directory', async () => {
     // Encoded traversal survives client-side URL normalisation, so it reaches the server raw.
     const res = await fetch(`${origin}/..%2f..%2f..%2fetc%2fpasswd`)
