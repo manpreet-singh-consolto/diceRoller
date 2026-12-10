@@ -59,6 +59,38 @@ function sendText(res, status, message) {
 }
 
 /**
+ * Print a dice roll reported by the browser to stdout/stderr, so it shows up
+ * in the runner logs (browser console output never reaches the server).
+ * Body: `{ "value": 1-6 }`. 3 is logged as a warning, 4 as an error.
+ */
+function logRoll(req, res) {
+  let body = ''
+  req.on('data', (chunk) => {
+    body += chunk
+    if (body.length > 1024) req.destroy()
+  })
+  req.on('end', () => {
+    let value
+    try {
+      value = JSON.parse(body).value
+    } catch {
+      sendText(res, 400, 'Bad request')
+      return
+    }
+    if (!Number.isInteger(value) || value < 1 || value > 6) {
+      sendText(res, 400, 'Bad request')
+      return
+    }
+    const line = `[dice] rolled ${value}`
+    if (value === 3) console.warn(`${line} (test warning)`)
+    else if (value === 4) console.error(`${line} (test error)`)
+    else console.log(line)
+    res.writeHead(204)
+    res.end()
+  })
+}
+
+/**
  * Build the HTTP server that serves a Vite build output directory.
  *
  * @param {string} root Absolute path to the build output (usually `www`).
@@ -68,6 +100,11 @@ export function createDiceServer(root) {
   const rootDir = resolve(root)
 
   return createServer((req, res) => {
+    if (req.method === 'POST' && req.url === '/api/roll') {
+      logRoll(req, res)
+      return
+    }
+
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       sendText(res, 405, 'Method not allowed')
       return

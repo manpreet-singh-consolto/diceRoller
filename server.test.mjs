@@ -2,7 +2,7 @@
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
 
 import { createDiceServer } from './server.mjs'
 
@@ -57,6 +57,23 @@ describe('production static server', () => {
   it('404s a missing asset instead of returning HTML', async () => {
     const res = await fetch(`${origin}/assets/missing.js`)
     expect(res.status).toBe(404)
+  })
+
+  it('logs a reported roll to stdout', async () => {
+    const spy = vi.spyOn(console, 'log').mockImplementation(() => {})
+    const res = await fetch(`${origin}/api/roll`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ value: 5 }),
+    })
+    expect(res.status).toBe(204)
+    expect(spy).toHaveBeenCalledWith('[dice] rolled 5')
+    spy.mockRestore()
+  })
+
+  it('rejects an invalid roll value', async () => {
+    const res = await fetch(`${origin}/api/roll`, { method: 'POST', body: JSON.stringify({ value: 9 }) })
+    expect(res.status).toBe(400)
   })
 
   it('never serves files outside the build directory', async () => {
