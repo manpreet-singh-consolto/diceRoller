@@ -1,0 +1,243 @@
+{
+  "version": 1,
+  "id": "78f219c9-c41c-484e-8f64-b09a1cb3c04b",
+  "name": "diceRoller Workflow",
+  "rev": 2,
+  "nodes": [
+    {
+      "id": "start",
+      "kind": "shape",
+      "shape": "ellipse",
+      "label": "Start",
+      "position": {
+        "x": 400,
+        "y": 20
+      },
+      "size": {
+        "w": 50,
+        "h": 50
+      },
+      "parentId": null
+    },
+    {
+      "id": "dev",
+      "kind": "shape",
+      "shape": "rect",
+      "label": "Local Development\n(Edit src/)",
+      "position": {
+        "x": 300,
+        "y": 120
+      },
+      "size": {
+        "w": 200,
+        "h": 60
+      },
+      "parentId": null
+    },
+    {
+      "id": "test",
+      "kind": "shape",
+      "shape": "rect",
+      "label": "Run Tests\n(npm test)",
+      "position": {
+        "x": 50,
+        "y": 220
+      },
+      "size": {
+        "w": 180,
+        "h": 60
+      },
+      "parentId": null
+    },
+    {
+      "id": "lint",
+      "kind": "shape",
+      "shape": "rect",
+      "label": "Run Linter\n(npm run lint)",
+      "position": {
+        "x": 300,
+        "y": 220
+      },
+      "size": {
+        "w": 180,
+        "h": 60
+      },
+      "parentId": null
+    },
+    {
+      "id": "build",
+      "kind": "shape",
+      "shape": "rect",
+      "label": "Build Output\n(npm run build → www/)",
+      "position": {
+        "x": 500,
+        "y": 220
+      },
+      "size": {
+        "w": 200,
+        "h": 60
+      },
+      "parentId": null
+    },
+    {
+      "id": "commit",
+      "kind": "shape",
+      "shape": "rect",
+      "label": "Commit www/\n(git commit)",
+      "position": {
+        "x": 300,
+        "y": 350
+      },
+      "size": {
+        "w": 200,
+        "h": 60
+      },
+      "parentId": null
+    },
+    {
+      "id": "publish",
+      "kind": "shape",
+      "shape": "rect",
+      "label": "Publish to Production\n(npm start)",
+      "position": {
+        "x": 300,
+        "y": 480
+      },
+      "size": {
+        "w": 200,
+        "h": 60
+      },
+      "parentId": null
+    },
+    {
+      "id": "server",
+      "kind": "shape",
+      "shape": "rect",
+      "label": "Production Server\n(server.mjs listening)",
+      "position": {
+        "x": 300,
+        "y": 610
+      },
+      "size": {
+        "w": 200,
+        "h": 60
+      },
+      "parentId": null
+    },
+    {
+      "id": "serve",
+      "kind": "shape",
+      "shape": "rect",
+      "label": "Serve Assets & SPA\n(GET /health, Static files)",
+      "position": {
+        "x": 300,
+        "y": 740
+      },
+      "size": {
+        "w": 220,
+        "h": 60
+      },
+      "parentId": null
+    },
+    {
+      "id": "user",
+      "kind": "shape",
+      "shape": "ellipse",
+      "label": "User\nInteraction",
+      "position": {
+        "x": 300,
+        "y": 870
+      },
+      "size": {
+        "w": 100,
+        "h": 60
+      },
+      "parentId": null
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "source": "start",
+      "target": "dev",
+      "sourceHandle": "bottom",
+      "targetHandle": "top"
+    },
+    {
+      "id": "e2",
+      "source": "dev",
+      "target": "test",
+      "sourceHandle": "left",
+      "targetHandle": "top",
+      "label": "parallel"
+    },
+    {
+      "id": "e3",
+      "source": "dev",
+      "target": "lint",
+      "sourceHandle": "bottom",
+      "targetHandle": "top",
+      "label": "parallel"
+    },
+    {
+      "id": "e4",
+      "source": "dev",
+      "target": "build",
+      "sourceHandle": "right",
+      "targetHandle": "top",
+      "label": "parallel"
+    },
+    {
+      "id": "e5",
+      "source": "test",
+      "target": "commit",
+      "sourceHandle": "right",
+      "targetHandle": "left"
+    },
+    {
+      "id": "e6",
+      "source": "lint",
+      "target": "commit",
+      "sourceHandle": "bottom",
+      "targetHandle": "top"
+    },
+    {
+      "id": "e7",
+      "source": "build",
+      "target": "commit",
+      "sourceHandle": "left",
+      "targetHandle": "right"
+    },
+    {
+      "id": "e8",
+      "source": "commit",
+      "target": "publish",
+      "sourceHandle": "bottom",
+      "targetHandle": "top"
+    },
+    {
+      "id": "e9",
+      "source": "publish",
+      "target": "server",
+      "sourceHandle": "bottom",
+      "targetHandle": "top"
+    },
+    {
+      "id": "e10",
+      "source": "server",
+      "target": "serve",
+      "sourceHandle": "bottom",
+      "targetHandle": "top"
+    },
+    {
+      "id": "e11",
+      "source": "serve",
+      "target": "user",
+      "sourceHandle": "bottom",
+      "targetHandle": "top"
+    }
+  ],
+  "createdAt": 1797831555320,
+  "updatedAt": 1797831555363,
+  "activeVersionId": null
+}
