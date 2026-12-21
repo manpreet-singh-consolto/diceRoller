@@ -5,23 +5,17 @@ import { handleLogApi } from './server.mjs'
 // Serve the logging endpoints from the dev/preview server too, so `npm run dev`
 // prints rolls and user logs to the runner output just like `npm start`.
 function logApi(): Plugin {
+  const middleware = (req, res, next) => {
+    if (handleLogApi(req, res)) return
+    next()
+  }
   return {
     name: 'dice-log-api',
     configureServer(server) {
-      return () => {
-        server.middlewares.use((req, res, next) => {
-          if (handleLogApi(req, res)) return
-          next()
-        })
-      }
+      server.middlewares.use(middleware)
     },
     configurePreviewServer(server) {
-      return () => {
-        server.middlewares.use((req, res, next) => {
-          if (handleLogApi(req, res)) return
-          next()
-        })
-      }
+      server.middlewares.use(middleware)
     },
   }
 }
