@@ -1,21 +1,24 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vitest/config'
+import type { IncomingMessage, ServerResponse } from 'node:http'
 import { handleLogApi } from './server.mjs'
 
 // Serve the logging endpoints from the dev/preview server too, so `npm run dev`
 // prints rolls and user logs to the runner output just like `npm start`.
 function logApi(): Plugin {
-  const middleware = (req, res, next) => {
-    if (handleLogApi(req, res)) return
-    next()
-  }
   return {
     name: 'dice-log-api',
     configureServer(server) {
-      return middleware
+      server.middlewares.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
+        if (handleLogApi(req, res)) return
+        next()
+      })
     },
     configurePreviewServer(server) {
-      return middleware
+      server.middlewares.use((req: IncomingMessage, res: ServerResponse, next: () => void) => {
+        if (handleLogApi(req, res)) return
+        next()
+      })
     },
   }
 }
