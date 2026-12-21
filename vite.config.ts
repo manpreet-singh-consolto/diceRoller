@@ -12,10 +12,10 @@ function logApi(): Plugin {
   return {
     name: 'dice-log-api',
     configureServer(server) {
-      server.middlewares.use(middleware)
+      return middleware
     },
     configurePreviewServer(server) {
-      server.middlewares.use(middleware)
+      return middleware
     },
   }
 }
