@@ -8,10 +8,20 @@ function logApi(): Plugin {
   return {
     name: 'dice-log-api',
     configureServer(server) {
-      server.middlewares.use((req, res, next) => (handleLogApi(req, res) ? undefined : next()))
+      return () => {
+        server.middlewares.use((req, res, next) => {
+          if (handleLogApi(req, res)) return
+          next()
+        })
+      }
     },
     configurePreviewServer(server) {
-      server.middlewares.use((req, res, next) => (handleLogApi(req, res) ? undefined : next()))
+      return () => {
+        server.middlewares.use((req, res, next) => {
+          if (handleLogApi(req, res)) return
+          next()
+        })
+      }
     },
   }
 }
