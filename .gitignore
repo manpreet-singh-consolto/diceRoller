@@ -14,6 +14,9 @@ dist-ssr
 # builds and strips "dist"/"build" when packing, so the release needs it committed.
 *.local
 
+# Looper DevTools monitoring script
+public/looper-devtools-monitor.js
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
