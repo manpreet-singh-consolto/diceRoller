@@ -4,7 +4,7 @@ A single-page React app that rolls a die: click **Roll** and it shows a random i
 
 Stack: Vite + React + TypeScript. No backend, no routing, no persistence — the value lives in component state.
 
-## Local development
+## Local developments
 
 ```bash
 npm install
