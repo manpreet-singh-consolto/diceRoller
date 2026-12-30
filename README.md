@@ -13,7 +13,7 @@ npm test           # vitest
 npm run lint       # oxlint
 ```
 
-## Production / deployment
+## Production / deployments
 
 Three constraints of the deployment engine shape how this app is deployed:
 
